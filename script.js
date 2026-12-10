@@ -1,59 +1,174 @@
-(function initSnow() {
-    const canvas = document.getElementById('particle-canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+(function initIntro() {
+    const screen = document.getElementById('intro-screen');
+    if (!screen) return;
+
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+        screen.classList.add('is-done');
+        return;
+    }
+
+    document.body.classList.add('intro-active');
+    let dismissed = false;
+
+    function dismiss() {
+        if (dismissed) return;
+        dismissed = true;
+        screen.classList.add('is-exiting');
+        document.body.classList.remove('intro-active');
+        setTimeout(() => {
+            screen.classList.add('is-done');
+        }, 920);
+    }
+
+    const timer = setTimeout(dismiss, 2850);
+
+    screen.addEventListener('click', () => {
+        clearTimeout(timer);
+        dismiss();
+    });
+
+    window.addEventListener('keydown', () => {
+        clearTimeout(timer);
+        dismiss();
+    }, { once: true });
+})();
+
+(function initSnowSystem() {
+    const bgCanvas = document.getElementById('particle-canvas');
+    const fgCanvas = document.getElementById('snow-overlay-canvas');
+    if (!bgCanvas || !fgCanvas) return;
+
+    const bgCtx = bgCanvas.getContext('2d');
+    const fgCtx = fgCanvas.getContext('2d');
     const toggleBtn = document.getElementById('snow-toggle');
     const toggleLabel = document.getElementById('snow-toggle-label');
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
     let width = window.innerWidth;
     let height = window.innerHeight;
-    let snowEnabled = true;
+    let snowEnabled = !prefersReduced;
+
+    const cardEls = Array.from(document.querySelectorAll('.apple-panel, .cert-tile'));
+    const cardDrifts = [];
+
+    function createDriftForCard(el) {
+        const rect = el.getBoundingClientRect();
+        const isTile = el.classList.contains('cert-tile');
+        const inset = isTile ? 14 : 20;
+        const usableW = Math.max(40, rect.width - inset * 2);
+        const binSize = 7;
+        const binsCount = Math.max(12, Math.floor(usableW / binSize));
+        const heights = new Float32Array(binsCount);
+        const maxH = isTile ? 7.5 : 11.5;
+
+        for (let i = 0; i < binsCount; i++) {
+            const t = i / (binsCount - 1);
+            const edgeTaper = Math.sin(t * Math.PI);
+            const wave = Math.sin(i * 0.42) * 0.35 + Math.cos(i * 0.19) * 0.25;
+            heights[i] = Math.max(0, (3.2 + wave * 2.2) * Math.pow(edgeTaper, 0.45));
+        }
+
+        return {
+            el,
+            inset,
+            binsCount,
+            heights,
+            maxH,
+            isTile
+        };
+    }
+
+    function rebuildDrifts() {
+        cardDrifts.length = 0;
+        cardEls.forEach(el => {
+            cardDrifts.push(createDriftForCard(el));
+        });
+    }
 
     function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         width = window.innerWidth;
         height = window.innerHeight;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        canvas.style.width = width + 'px';
-        canvas.style.height = height + 'px';
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        [bgCanvas, fgCanvas].forEach(c => {
+            c.width = Math.floor(width * dpr);
+            c.height = Math.floor(height * dpr);
+            c.style.width = width + 'px';
+            c.style.height = height + 'px';
+        });
+
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        rebuildDrifts();
     }
 
     resize();
     window.addEventListener('resize', resize);
 
-    const layerConfigs = [
-        { count: 55, rMin: 0.5, rMax: 1.0, vyMin: 0.16, vyMax: 0.34, alphaMin: 0.14, alphaMax: 0.3, parallax: 0.08, bokeh: false },
-        { count: 45, rMin: 1.1, rMax: 1.9, vyMin: 0.38, vyMax: 0.72, alphaMin: 0.32, alphaMax: 0.6, parallax: 0.2, bokeh: false },
-        { count: 16, rMin: 2.3, rMax: 3.8, vyMin: 0.65, vyMax: 1.15, alphaMin: 0.18, alphaMax: 0.36, parallax: 0.38, bokeh: true }
-    ];
-
     const scaleFactor = Math.min(width / 1280, 1.15);
-    const flakes = [];
+    const bgFlakes = [];
+    const fgFlakes = [];
+    const puffParticles = [];
 
-    layerConfigs.forEach(cfg => {
-        const count = Math.max(8, Math.floor(cfg.count * scaleFactor));
+    const bgCount = Math.max(24, Math.floor(62 * scaleFactor));
+    for (let i = 0; i < bgCount; i++) {
+        bgFlakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: 0.55 + Math.random() * 0.95,
+            vy: 0.18 + Math.random() * 0.32,
+            swayAmp: 0.12 + Math.random() * 0.3,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: 0.004 + Math.random() * 0.01,
+            baseAlpha: 0.15 + Math.random() * 0.28,
+            shimmerPhase: Math.random() * Math.PI * 2,
+            shimmerSpeed: 0.01 + Math.random() * 0.02,
+            parallax: 0.08,
+            tint: Math.random() > 0.72 ? '186, 230, 253' : '248, 250, 252'
+        });
+    }
+
+    const fgCount = Math.max(30, Math.floor(72 * scaleFactor));
+    for (let i = 0; i < fgCount; i++) {
+        const isBokeh = i < Math.floor(fgCount * 0.2);
+        fgFlakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: isBokeh ? (2.2 + Math.random() * 1.4) : (1.1 + Math.random() * 1.1),
+            vy: isBokeh ? (0.68 + Math.random() * 0.5) : (0.45 + Math.random() * 0.45),
+            vx: 0,
+            swayAmp: 0.18 + Math.random() * 0.42,
+            swayPhase: Math.random() * Math.PI * 2,
+            swaySpeed: 0.006 + Math.random() * 0.012,
+            baseAlpha: isBokeh ? (0.2 + Math.random() * 0.2) : (0.4 + Math.random() * 0.38),
+            shimmerPhase: Math.random() * Math.PI * 2,
+            shimmerSpeed: 0.012 + Math.random() * 0.02,
+            parallax: isBokeh ? 0.34 : 0.2,
+            bokeh: isBokeh,
+            tint: Math.random() > 0.7 ? '186, 230, 253' : '248, 250, 252'
+        });
+    }
+
+    function spawnPuff(x, y, vxBase, vyBase, count) {
         for (let i = 0; i < count; i++) {
-            flakes.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                r: cfg.rMin + Math.random() * (cfg.rMax - cfg.rMin),
-                vy: cfg.vyMin + Math.random() * (cfg.vyMax - cfg.vyMin),
-                vx: 0,
-                swayAmp: 0.15 + Math.random() * 0.45,
-                swayPhase: Math.random() * Math.PI * 2,
-                swaySpeed: 0.004 + Math.random() * 0.012,
-                baseAlpha: cfg.alphaMin + Math.random() * (cfg.alphaMax - cfg.alphaMin),
-                shimmerPhase: Math.random() * Math.PI * 2,
-                shimmerSpeed: 0.01 + Math.random() * 0.02,
-                parallax: cfg.parallax,
-                bokeh: cfg.bokeh,
-                tint: Math.random() > 0.72 ? '186, 230, 253' : '248, 250, 252'
+            if (puffParticles.length > 220) break;
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 0.6 + Math.random() * 2.1;
+            puffParticles.push({
+                x: x + (Math.random() - 0.5) * 8,
+                y: y + (Math.random() - 0.5) * 4,
+                vx: Math.cos(angle) * speed + vxBase * 0.35,
+                vy: -Math.abs(Math.sin(angle) * speed) - 0.4 + vyBase * 0.2,
+                r: 0.9 + Math.random() * 1.6,
+                alpha: 0.75 + Math.random() * 0.25,
+                life: 1,
+                decay: 0.016 + Math.random() * 0.016,
+                tint: Math.random() > 0.5 ? '224, 242, 254' : '255, 255, 255'
             });
         }
-    });
+    }
 
     let mouse = { x: -1000, y: -1000, vx: 0, vy: 0 };
     let lastScrollY = window.scrollY;
@@ -62,11 +177,29 @@
 
     window.addEventListener('mousemove', (e) => {
         if (mouse.x > -500) {
-            mouse.vx = (e.clientX - mouse.x) * 0.12;
-            mouse.vy = (e.clientY - mouse.y) * 0.08;
+            mouse.vx = Math.max(-18, Math.min(18, (e.clientX - mouse.x) * 0.45));
+            mouse.vy = Math.max(-18, Math.min(18, (e.clientY - mouse.y) * 0.35));
         }
         mouse.x = e.clientX;
         mouse.y = e.clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+        if (!e.touches || !e.touches.length) return;
+        const t = e.touches[0];
+        if (mouse.x > -500) {
+            mouse.vx = Math.max(-18, Math.min(18, (t.clientX - mouse.x) * 0.45));
+            mouse.vy = Math.max(-18, Math.min(18, (t.clientY - mouse.y) * 0.35));
+        }
+        mouse.x = t.clientX;
+        mouse.y = t.clientY;
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+        mouse.x = -1000;
+        mouse.y = -1000;
+        mouse.vx = 0;
+        mouse.vy = 0;
     }, { passive: true });
 
     window.addEventListener('mouseleave', () => {
@@ -74,6 +207,12 @@
         mouse.y = -1000;
         mouse.vx = 0;
         mouse.vy = 0;
+    });
+
+    window.addEventListener('click', (e) => {
+        if (!snowEnabled) return;
+        if (e.target.closest('#intro-screen') || e.target.closest('#cert-modal-card')) return;
+        spawnPuff(e.clientX, e.clientY, 0, -0.6, 12);
     });
 
     window.addEventListener('scroll', () => {
@@ -85,10 +224,113 @@
     if (toggleBtn && toggleLabel) {
         toggleBtn.addEventListener('click', () => {
             snowEnabled = !snowEnabled;
-            canvas.style.opacity = snowEnabled ? '1' : '0';
+            const op = snowEnabled ? '1' : '0';
+            bgCanvas.style.opacity = op;
+            fgCanvas.style.opacity = op;
             toggleLabel.textContent = snowEnabled ? 'Snow: On' : 'Snow: Off';
             toggleBtn.classList.toggle('is-off', !snowEnabled);
         });
+    }
+
+    function depositSnow(drift, binIdx, amount) {
+        const n = drift.binsCount;
+        for (let k = -2; k <= 2; k++) {
+            const idx = binIdx + k;
+            if (idx >= 1 && idx < n - 1) {
+                const weight = k === 0 ? 1 : (Math.abs(k) === 1 ? 0.65 : 0.25);
+                const t = idx / (n - 1);
+                const cap = drift.maxH * Math.pow(Math.sin(t * Math.PI), 0.35);
+                drift.heights[idx] = Math.min(cap, drift.heights[idx] + amount * weight);
+            }
+        }
+    }
+
+    function brushSnow(drift, rect, mx, my, mvx, mvy) {
+        const left = rect.left + drift.inset;
+        const right = rect.right - drift.inset;
+        const usableW = right - left;
+        if (usableW <= 0) return;
+        if (mx < left - 24 || mx > right + 24) return;
+        if (my < rect.top - 28 || my > rect.top + 20) return;
+
+        const centerBin = Math.floor(((mx - left) / usableW) * drift.binsCount);
+        const radiusBins = 4;
+        let brushedTotal = 0;
+
+        for (let k = -radiusBins; k <= radiusBins; k++) {
+            const idx = centerBin + k;
+            if (idx >= 0 && idx < drift.binsCount) {
+                const distRatio = 1 - Math.abs(k) / (radiusBins + 1);
+                const removed = Math.min(drift.heights[idx], distRatio * 2.1);
+                if (removed > 0.15) {
+                    drift.heights[idx] -= removed;
+                    brushedTotal += removed;
+                }
+            }
+        }
+
+        if (brushedTotal > 0.6) {
+            const puffCount = Math.min(7, Math.ceil(brushedTotal * 0.9));
+            spawnPuff(mx, rect.top - 2, mvx, mvy - 1.2, puffCount);
+        }
+    }
+
+    function relaxDrift(drift) {
+        const h = drift.heights;
+        const n = drift.binsCount;
+        for (let i = 1; i < n - 1; i++) {
+            const avg = (h[i - 1] + h[i] * 2 + h[i + 1]) * 0.25;
+            h[i] += (avg - h[i]) * 0.04;
+        }
+    }
+
+    function drawDrift(drift, rect) {
+        const left = rect.left + drift.inset;
+        const right = rect.right - drift.inset;
+        const usableW = right - left;
+        const topY = rect.top + 1;
+        const n = drift.binsCount;
+        const h = drift.heights;
+
+        if (usableW <= 10) return;
+
+        let maxPresent = 0;
+        for (let i = 0; i < n; i++) {
+            if (h[i] > maxPresent) maxPresent = h[i];
+        }
+        if (maxPresent < 0.25) return;
+
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.moveTo(left, topY);
+
+        for (let i = 0; i < n; i++) {
+            const px = left + (i / (n - 1)) * usableW;
+            const py = topY - h[i];
+            if (i === 0) {
+                fgCtx.lineTo(px, py);
+            } else {
+                const prevX = left + ((i - 1) / (n - 1)) * usableW;
+                const prevY = topY - h[i - 1];
+                const midX = (prevX + px) * 0.5;
+                const midY = (prevY + py) * 0.5;
+                fgCtx.quadraticCurveTo(prevX, prevY, midX, midY);
+            }
+        }
+
+        fgCtx.lineTo(right, topY);
+        fgCtx.closePath();
+
+        const grad = fgCtx.createLinearGradient(0, topY - drift.maxH - 2, 0, topY + 2);
+        grad.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+        grad.addColorStop(0.55, 'rgba(226, 240, 255, 0.9)');
+        grad.addColorStop(1, 'rgba(186, 230, 253, 0.65)');
+
+        fgCtx.shadowColor = 'rgba(186, 230, 253, 0.35)';
+        fgCtx.shadowBlur = 8;
+        fgCtx.fillStyle = grad;
+        fgCtx.fill();
+        fgCtx.restore();
     }
 
     function animate() {
@@ -98,16 +340,63 @@
         }
 
         time += 0.008;
-        const globalWind = Math.sin(time * 0.65) * 0.28 + Math.sin(time * 0.23) * 0.18;
-        const frameScroll = scrollDelta * 0.35;
+        const globalWind = Math.sin(time * 0.65) * 0.26 + Math.sin(time * 0.23) * 0.16;
+        const frameScroll = scrollDelta * 0.32;
         scrollDelta *= 0.65;
-        mouse.vx *= 0.88;
-        mouse.vy *= 0.88;
+        mouse.vx *= 0.86;
+        mouse.vy *= 0.86;
 
-        ctx.clearRect(0, 0, width, height);
+        bgCtx.clearRect(0, 0, width, height);
+        fgCtx.clearRect(0, 0, width, height);
 
-        for (let i = 0; i < flakes.length; i++) {
-            const f = flakes[i];
+        for (let i = 0; i < bgFlakes.length; i++) {
+            const f = bgFlakes[i];
+            f.swayPhase += f.swaySpeed;
+            f.shimmerPhase += f.shimmerSpeed;
+            f.x += Math.sin(f.swayPhase) * f.swayAmp + globalWind * 0.45;
+            f.y += f.vy - frameScroll * f.parallax;
+
+            if (f.y > height + 8) { f.y = -8; f.x = Math.random() * width; }
+            else if (f.y < -10) { f.y = height + 6; f.x = Math.random() * width; }
+            if (f.x > width + 8) f.x = -8;
+            if (f.x < -8) f.x = width + 8;
+
+            const alpha = Math.max(0.05, f.baseAlpha + Math.sin(f.shimmerPhase) * 0.07);
+            bgCtx.fillStyle = `rgba(${f.tint}, ${alpha})`;
+            bgCtx.beginPath();
+            bgCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            bgCtx.fill();
+        }
+
+        const navBarEl = document.getElementById('apple-nav');
+        const navBottom = navBarEl ? navBarEl.getBoundingClientRect().bottom : 52;
+        const visibleDrifts = [];
+        const modalOpen = document.getElementById('cert-modal-backdrop')?.classList.contains('active');
+        if (!modalOpen) {
+            for (let i = 0; i < cardDrifts.length; i++) {
+                const d = cardDrifts[i];
+                const rect = d.el.getBoundingClientRect();
+                if (rect.top > navBottom && rect.top < height + 20 && rect.width > 0) {
+                    visibleDrifts.push({ drift: d, rect });
+                    brushSnow(d, rect, mouse.x, mouse.y, mouse.vx, mouse.vy);
+                    relaxDrift(d);
+                }
+            }
+        }
+
+        fgCtx.save();
+        fgCtx.beginPath();
+        fgCtx.rect(0, navBottom, width, height - navBottom);
+        fgCtx.clip();
+
+        for (let i = 0; i < visibleDrifts.length; i++) {
+            drawDrift(visibleDrifts[i].drift, visibleDrifts[i].rect);
+        }
+
+        fgCtx.restore();
+
+        for (let i = 0; i < fgFlakes.length; i++) {
+            const f = fgFlakes[i];
             f.swayPhase += f.swaySpeed;
             f.shimmerPhase += f.shimmerSpeed;
 
@@ -116,41 +405,81 @@
             const distSq = dx * dx + dy * dy;
             if (distSq < 19600 && distSq > 1) {
                 const dist = Math.sqrt(distSq);
-                const influence = (1 - dist / 140);
-                f.vx += ((dx / dist) * 0.14 + mouse.vx * 0.04) * influence;
+                const influence = 1 - dist / 140;
+                f.vx += ((dx / dist) * 0.14 + mouse.vx * 0.045) * influence;
             }
 
-            f.vx *= 0.96;
-            f.x += Math.sin(f.swayPhase) * f.swayAmp + globalWind * (0.4 + f.parallax) + f.vx;
+            f.vx *= 0.95;
+            f.x += Math.sin(f.swayPhase) * f.swayAmp + globalWind * (0.45 + f.parallax) + f.vx;
             f.y += f.vy - frameScroll * f.parallax;
 
-            if (f.y > height + 10) {
-                f.y = -10;
+            let landed = false;
+            if (!f.bokeh && f.y > 54) {
+                for (let j = 0; j < visibleDrifts.length; j++) {
+                    const { drift, rect } = visibleDrifts[j];
+                    const left = rect.left + drift.inset;
+                    const right = rect.right - drift.inset;
+                    if (f.x >= left && f.x <= right) {
+                        const binIdx = Math.min(
+                            drift.binsCount - 1,
+                            Math.max(0, Math.floor(((f.x - left) / (right - left)) * drift.binsCount))
+                        );
+                        const surfaceY = rect.top - drift.heights[binIdx];
+                        if (f.y >= surfaceY - 2 && f.y <= rect.top + 5) {
+                            depositSnow(drift, binIdx, 0.42);
+                            landed = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (landed || f.y > height + 10) {
+                f.y = -8 - Math.random() * 20;
                 f.x = Math.random() * width;
-            } else if (f.y < -12) {
+                f.vx = 0;
+            } else if (f.y < -25) {
                 f.y = height + 8;
                 f.x = Math.random() * width;
             }
             if (f.x > width + 10) f.x = -10;
             if (f.x < -10) f.x = width + 10;
 
-            const alpha = Math.max(0.05, f.baseAlpha + Math.sin(f.shimmerPhase) * 0.08);
-
+            const alpha = Math.max(0.06, f.baseAlpha + Math.sin(f.shimmerPhase) * 0.08);
             if (f.bokeh) {
-                const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.2);
+                const grad = fgCtx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.2);
                 grad.addColorStop(0, `rgba(${f.tint}, ${alpha})`);
-                grad.addColorStop(0.5, `rgba(${f.tint}, ${alpha * 0.45})`);
+                grad.addColorStop(0.5, `rgba(${f.tint}, ${alpha * 0.4})`);
                 grad.addColorStop(1, `rgba(${f.tint}, 0)`);
-                ctx.fillStyle = grad;
-                ctx.beginPath();
-                ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
-                ctx.fill();
+                fgCtx.fillStyle = grad;
+                fgCtx.beginPath();
+                fgCtx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+                fgCtx.fill();
             } else {
-                ctx.fillStyle = `rgba(${f.tint}, ${alpha})`;
-                ctx.beginPath();
-                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                ctx.fill();
+                fgCtx.fillStyle = `rgba(${f.tint}, ${alpha})`;
+                fgCtx.beginPath();
+                fgCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                fgCtx.fill();
             }
+        }
+
+        for (let i = puffParticles.length - 1; i >= 0; i--) {
+            const p = puffParticles[i];
+            p.vy += 0.045;
+            p.vx *= 0.97;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life -= p.decay;
+
+            if (p.life <= 0) {
+                puffParticles.splice(i, 1);
+                continue;
+            }
+
+            fgCtx.fillStyle = `rgba(${p.tint}, ${(p.alpha * p.life).toFixed(3)})`;
+            fgCtx.beginPath();
+            fgCtx.arc(p.x, p.y, p.r * (0.5 + p.life * 0.5), 0, Math.PI * 2);
+            fgCtx.fill();
         }
 
         requestAnimationFrame(animate);
@@ -159,87 +488,162 @@
     animate();
 })();
 
-(function initCursorFrost() {
-    const el = document.getElementById('cursor-frost');
-    if (!el) return;
+(function initCursorAndCardInteractions() {
+    const frostEl = document.getElementById('cursor-frost');
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    window.addEventListener('mousemove', (e) => {
-        el.style.setProperty('--cx', e.clientX + 'px');
-        el.style.setProperty('--cy', e.clientY + 'px');
-    }, { passive: true });
-})();
+    if (frostEl) {
+        window.addEventListener('mousemove', (e) => {
+            frostEl.style.setProperty('--cx', e.clientX + 'px');
+            frostEl.style.setProperty('--cy', e.clientY + 'px');
+        }, { passive: true });
+    }
 
-(function initScrollProgress() {
-    const bar = document.getElementById('scroll-progress');
-    if (!bar) return;
+    if (prefersReduced) return;
 
-    window.addEventListener('scroll', () => {
-        const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const progress = totalHeight > 0 ? (window.scrollY / totalHeight) * 100 : 0;
-        bar.style.width = Math.min(progress, 100) + '%';
-    }, { passive: true });
-})();
+    const panels = document.querySelectorAll('.apple-panel');
+    panels.forEach(panel => {
+        panel.addEventListener('mousemove', (e) => {
+            if (window.innerWidth <= 640) return;
+            const rect = panel.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            panel.style.setProperty('--mx', x + 'px');
+            panel.style.setProperty('--my', y + 'px');
 
-(function initNav() {
-    const links = document.querySelectorAll('.nav-link[href^="#"]');
-    const sectionMap = new Map();
-
-    links.forEach(link => {
-        const href = link.getAttribute('href');
-        if (!sectionMap.has(href)) {
-            const target = document.querySelector(href);
-            if (target) sectionMap.set(href, target);
-        }
-    });
-
-    const sections = Array.from(sectionMap.values());
-
-    function update() {
-        let current = sections[0] ? sections[0].id : '';
-        sections.forEach(sec => {
-            const rect = sec.getBoundingClientRect();
-            if (rect.top <= window.innerHeight * 0.35) {
-                current = sec.id;
-            }
+            const rx = ((y / rect.height) - 0.5) * -2.6;
+            const ry = ((x / rect.width) - 0.5) * 2.6;
+            panel.style.transform = `perspective(1000px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
         });
 
-        if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 50) {
-            current = sections[sections.length - 1].id;
+        panel.addEventListener('mouseleave', () => {
+            panel.style.transform = '';
+        });
+    });
+})();
+
+(function initScrollChoreography() {
+    const bar = document.getElementById('scroll-progress');
+    const heroStage = document.getElementById('hero-stage');
+    const scrollCue = document.getElementById('scroll-cue');
+    const scalePanels = document.querySelectorAll('[data-scroll-scale]');
+    const chapters = Array.from(document.querySelectorAll('.chapter'));
+    const navLinks = document.querySelectorAll('.nav-link[href^="#"]');
+    const dotLinks = document.querySelectorAll('.chapter-dot[href^="#"]');
+    const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let ticking = false;
+
+    function updateScroll() {
+        ticking = false;
+        const scrollY = window.scrollY;
+        const vh = window.innerHeight;
+        const totalHeight = document.documentElement.scrollHeight - vh;
+
+        if (bar) {
+            const progress = totalHeight > 0 ? (scrollY / totalHeight) * 100 : 0;
+            bar.style.width = Math.min(progress, 100) + '%';
         }
 
-        links.forEach(link => {
-            const href = link.getAttribute('href');
-            const isActive = href === '#' + current;
-            const wasActive = link.classList.contains('active');
-            link.classList.toggle('active', isActive);
-            if (isActive && !wasActive && window.innerWidth <= 960 && link.closest('.mobile-nav')) {
-                const navInner = document.querySelector('.mobile-nav-inner');
-                if (navInner) {
-                    navInner.scrollTo({
-                        left: link.offsetLeft - (navInner.offsetWidth / 2) + (link.offsetWidth / 2),
-                        behavior: 'smooth'
-                    });
-                }
+        if (!prefersReduced && heroStage) {
+            const heroProgress = Math.min(Math.max(scrollY / (vh * 0.75), 0), 1);
+            const scale = 1 - heroProgress * 0.08;
+            const translateY = -heroProgress * 60;
+            const opacity = 1 - heroProgress * 1.15;
+            heroStage.style.transform = `translateY(${translateY}px) scale(${scale})`;
+            heroStage.style.opacity = Math.max(0, opacity);
+        }
+
+        if (scrollCue) {
+            scrollCue.style.opacity = scrollY > 60 ? '0' : '1';
+        }
+
+        if (!prefersReduced && window.innerWidth > 640) {
+            scalePanels.forEach(panel => {
+                if (!panel.classList.contains('is-visible') || panel.matches(':hover')) return;
+                const rect = panel.getBoundingClientRect();
+                const centerOffset = (rect.top + rect.height * 0.5 - vh * 0.5) / vh;
+                const clamped = Math.min(Math.abs(centerOffset), 1);
+                const scale = 1 - clamped * 0.025;
+                panel.style.transform = `scale(${scale.toFixed(4)})`;
+            });
+        }
+
+        let currentId = chapters[0] ? chapters[0].id : 'hero';
+        chapters.forEach(sec => {
+            const rect = sec.getBoundingClientRect();
+            if (rect.top <= vh * 0.4) {
+                currentId = sec.id;
             }
+        });
+        if (vh + scrollY >= document.body.scrollHeight - 60 && chapters.length) {
+            currentId = chapters[chapters.length - 1].id;
+        }
+
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + currentId);
+        });
+        dotLinks.forEach(dot => {
+            dot.classList.toggle('active', dot.getAttribute('href') === '#' + currentId);
         });
     }
 
-    window.addEventListener('scroll', update, { passive: true });
-    update();
+    window.addEventListener('scroll', () => {
+        if (!ticking) {
+            ticking = true;
+            requestAnimationFrame(updateScroll);
+        }
+    }, { passive: true });
+
+    updateScroll();
 })();
 
-(function initReveal() {
-    const items = document.querySelectorAll('.fade-in');
+(function initRevealsAndCounters() {
+    const revealEls = document.querySelectorAll('[data-reveal]');
+
+    function animateCounter(el) {
+        const target = parseFloat(el.getAttribute('data-count'));
+        if (isNaN(target)) return;
+        const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+        const suffix = el.getAttribute('data-suffix') || '';
+        const useComma = el.getAttribute('data-comma') === 'true';
+        const duration = 1100;
+        const startTime = performance.now();
+
+        function step(now) {
+            const progress = Math.min((now - startTime) / duration, 1);
+            const eased = 1 - Math.pow(1 - progress, 4);
+            const current = target * eased;
+            let formatted = decimals > 0 ? current.toFixed(decimals) : Math.round(current).toString();
+            if (useComma) {
+                formatted = Number(formatted).toLocaleString();
+            }
+            el.textContent = formatted + suffix;
+            if (progress < 1) {
+                requestAnimationFrame(step);
+            }
+        }
+
+        requestAnimationFrame(step);
+    }
+
     const observer = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
+                entry.target.classList.add('is-visible');
+                const counters = entry.target.querySelectorAll('[data-count]');
+                counters.forEach(c => {
+                    if (!c.dataset.counted) {
+                        c.dataset.counted = 'true';
+                        animateCounter(c);
+                    }
+                });
                 observer.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.08 });
+    }, { threshold: 0.14 });
 
-    items.forEach(el => observer.observe(el));
+    revealEls.forEach(el => observer.observe(el));
 })();
 
 (function initCertModal() {

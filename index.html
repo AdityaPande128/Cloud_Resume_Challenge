@@ -7,11 +7,32 @@
     <meta name="description" content="A UCL MSc Computer Science graduate with an Engineering background interested in Software Development, DevOps and Product Management.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=20261210-winter">
 </head>
 <body>
-    <div class="blobs">
+    <div class="intro-screen" id="intro-screen" aria-hidden="true">
+        <div class="intro-inner">
+            <svg class="intro-svg" viewBox="0 0 820 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Hello, I'm Adi!">
+                <defs>
+                    <linearGradient id="intro-mask-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="white" stop-opacity="1"/>
+                        <stop offset="86%" stop-color="white" stop-opacity="1"/>
+                        <stop offset="100%" stop-color="white" stop-opacity="0"/>
+                    </linearGradient>
+                    <mask id="intro-write-mask">
+                        <rect class="intro-mask-rect" x="-1050" y="0" width="1050" height="200" fill="url(#intro-mask-grad)"/>
+                    </mask>
+                </defs>
+                <g mask="url(#intro-write-mask)">
+                    <text class="intro-text-stroke" x="410" y="128" text-anchor="middle">Hello, I'm Adi!</text>
+                    <text class="intro-text-fill" x="410" y="128" text-anchor="middle">Hello, I'm Adi!</text>
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <div class="ambient-glows">
         <span></span>
         <span></span>
         <span></span>
@@ -19,403 +40,448 @@
 
     <div class="cursor-frost" id="cursor-frost"></div>
     <canvas id="particle-canvas"></canvas>
+    <canvas id="snow-overlay-canvas"></canvas>
     <div class="scroll-progress" id="scroll-progress"></div>
 
-    <nav class="mobile-nav" aria-label="Primary navigation">
-        <div class="mobile-nav-inner">
-            <a href="#education" class="nav-link active">Education</a>
-            <a href="#experience" class="nav-link">Experience</a>
-            <a href="#projects" class="nav-link">Projects</a>
-            <a href="#extracurricular" class="nav-link">Extracurricular</a>
-            <a href="#skills" class="nav-link">Technical Skills</a>
-            <a href="#contact" class="nav-link">Contact</a>
+    <header class="apple-nav" id="apple-nav">
+        <div class="apple-nav-inner">
+            <a href="#hero" class="nav-brand">Aditya Pande</a>
+            <nav class="nav-chapters" aria-label="Chapter navigation">
+                <a href="#education" class="nav-link">Education</a>
+                <a href="#experience" class="nav-link">Experience</a>
+                <a href="#projects" class="nav-link">Projects</a>
+                <a href="#extracurricular" class="nav-link">Extracurricular</a>
+                <a href="#skills" class="nav-link">Technical Skills</a>
+                <a href="#contact" class="nav-link">Contact</a>
+            </nav>
+            <div class="nav-actions">
+                <button type="button" class="snow-toggle" id="snow-toggle" aria-label="Toggle snowfall">
+                    <span class="snow-dot"></span>
+                    <span id="snow-toggle-label">Snow: On</span>
+                </button>
+                <a href="game.html" class="nav-game" id="nav-game-link">View Game Version <span class="arrow">↗</span></a>
+            </div>
         </div>
-    </nav>
+    </header>
 
-    <div class="layout">
-        <aside class="rail">
-            <div class="rail-top">
-                <a href="#education" class="identity-link">
-                    <h1 class="identity-name">Aditya Pande</h1>
-                </a>
-                <p class="identity-location">London, UK</p>
-                <p class="identity-bio">A UCL MSc Computer Science graduate with an Engineering background interested in Software Development, DevOps and Product Management.</p>
+    <aside class="chapter-dots" aria-label="Scroll progress chapters">
+        <a href="#hero" class="chapter-dot active" data-label="Intro" aria-label="Intro"></a>
+        <a href="#education" class="chapter-dot" data-label="Education" aria-label="Education"></a>
+        <a href="#experience" class="chapter-dot" data-label="Experience" aria-label="Experience"></a>
+        <a href="#projects" class="chapter-dot" data-label="Projects" aria-label="Projects"></a>
+        <a href="#extracurricular" class="chapter-dot" data-label="Extracurricular" aria-label="Extracurricular"></a>
+        <a href="#skills" class="chapter-dot" data-label="Skills" aria-label="Technical Skills"></a>
+        <a href="#contact" class="chapter-dot" data-label="Contact" aria-label="Contact"></a>
+    </aside>
 
-                <nav class="rail-nav" aria-label="Section navigation">
-                    <a href="#education" class="nav-link active">
-                        <span class="nav-indicator"></span>
-                        <span class="nav-index">01</span>
-                        <span class="nav-label">Education</span>
-                    </a>
-                    <a href="#experience" class="nav-link">
-                        <span class="nav-indicator"></span>
-                        <span class="nav-index">02</span>
-                        <span class="nav-label">Experience</span>
-                    </a>
-                    <a href="#projects" class="nav-link">
-                        <span class="nav-indicator"></span>
-                        <span class="nav-index">03</span>
-                        <span class="nav-label">Projects</span>
-                    </a>
-                    <a href="#extracurricular" class="nav-link">
-                        <span class="nav-indicator"></span>
-                        <span class="nav-index">04</span>
-                        <span class="nav-label">Extracurricular</span>
-                    </a>
-                    <a href="#skills" class="nav-link">
-                        <span class="nav-indicator"></span>
-                        <span class="nav-index">05</span>
-                        <span class="nav-label">Technical Skills</span>
-                    </a>
-                    <a href="#contact" class="nav-link">
-                        <span class="nav-indicator"></span>
-                        <span class="nav-index">06</span>
-                        <span class="nav-label">Contact</span>
-                    </a>
-                </nav>
-            </div>
-
-            <div class="rail-bottom">
-                <div class="rail-links">
-                    <a href="mailto:aditya.pande.128@gmail.com" id="hero-email-link">Email</a>
-                    <a href="https://www.linkedin.com/in/the-aditya-pande/" target="_blank" rel="noopener" id="hero-linkedin-link">LinkedIn</a>
-                    <a href="https://github.com/AdityaPande128" target="_blank" rel="noopener" id="hero-github-link">GitHub</a>
-                    <a href="tel:+447774922201" id="hero-phone-link">Phone</a>
-                    <a href="game.html" class="rail-game-link" id="nav-game-link">View Game Version <span class="arrow">↗</span></a>
-                    <button type="button" class="snow-toggle" id="snow-toggle" aria-label="Toggle snowfall">
-                        <span class="snow-dot"></span>
-                        <span id="snow-toggle-label">Snow: On</span>
-                    </button>
-                </div>
-
-                <div class="rail-meta">
-                    <span class="visitor-dot"></span>
-                    <span id="visitor-count">...</span> visitors
+    <main class="stage">
+        <section class="chapter chapter--hero" id="hero">
+            <div class="hero-stage" id="hero-stage">
+                <p class="hero-location reveal-up">London, UK</p>
+                <h1 class="hero-display reveal-up reveal-delay-1">Aditya Pande</h1>
+                <p class="hero-lead reveal-up reveal-delay-2">A UCL MSc Computer Science graduate with an Engineering background interested in Software Development, DevOps and Product Management.</p>
+                <div class="hero-links reveal-up reveal-delay-3">
+                    <a href="mailto:aditya.pande.128@gmail.com" id="hero-email-link">Email <span>↗</span></a>
+                    <a href="https://www.linkedin.com/in/the-aditya-pande/" target="_blank" rel="noopener" id="hero-linkedin-link">LinkedIn <span>↗</span></a>
+                    <a href="https://github.com/AdityaPande128" target="_blank" rel="noopener" id="hero-github-link">GitHub <span>↗</span></a>
+                    <a href="tel:+447774922201" id="hero-phone-link">Phone <span>↗</span></a>
+                    <a href="game.html" class="hero-game-link">View Game Version <span>↗</span></a>
                 </div>
             </div>
-        </aside>
+            <a href="#education" class="scroll-cue" id="scroll-cue" aria-label="Scroll to Education">
+                <span>Scroll</span>
+                <span class="scroll-line"></span>
+            </a>
+        </section>
 
-        <main class="content">
-            <section class="section" id="education">
-                <header class="section-header">
-                    <span class="section-index">01</span>
-                    <h2 class="section-title">Education</h2>
-                    <span class="section-rule"></span>
+        <section class="chapter" id="education">
+            <div class="chapter-inner">
+                <header class="chapter-header" data-reveal>
+                    <h2 class="chapter-heading" aria-label="Education">
+                        <svg class="chapter-script" viewBox="0 0 380 96" aria-hidden="true">
+                            <text class="script-stroke" x="0" y="72">Education</text>
+                            <text class="script-fill" x="0" y="72">Education</text>
+                        </svg>
+                    </h2>
+                    <div class="chapter-hairline"></div>
                 </header>
 
-                <div class="entry-list">
-                    <article class="entry fade-in">
-                        <div class="entry-meta">
-                            <span class="entry-date">Sep 2025 – Sep 2026</span>
-                            <span class="entry-note entry-note--accent">Grade: Distinction</span>
+                <div class="apple-stack">
+                    <article class="apple-panel" data-reveal data-scroll-scale>
+                        <div class="panel-top">
+                            <div>
+                                <p class="panel-org">University College London (UCL)</p>
+                                <h3 class="panel-title">Master of Science in Computer Science</h3>
+                            </div>
+                            <div class="panel-meta">
+                                <span class="meta-primary">Sep 2025 – Sep 2026</span>
+                                <span class="meta-accent">Grade: Distinction</span>
+                            </div>
                         </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">Master of Science in Computer Science</h3>
-                            <p class="entry-org">University College London (UCL)</p>
-                            <p class="entry-coursework"><span class="coursework-key">Relevant Coursework —</span> Programming, Computer Architecture and Operating Systems, Algorithmics, Databases, Machine Learning with Big Data, and Software Engineering.</p>
-                        </div>
+                        <p class="panel-coursework"><span>Relevant Coursework —</span> Programming, Computer Architecture and Operating Systems, Algorithmics, Databases, Machine Learning with Big Data, and Software Engineering.</p>
                     </article>
 
-                    <article class="entry fade-in">
-                        <div class="entry-meta">
-                            <span class="entry-date">2021 – 2025</span>
-                            <span class="entry-note">First Division: 83.8%</span>
-                            <span class="entry-note">GPA: 8.38/10</span>
+                    <article class="apple-panel" data-reveal data-scroll-scale>
+                        <div class="panel-top">
+                            <div>
+                                <p class="panel-org">Netaji Subhas University of Technology (NSUT, New Delhi)</p>
+                                <h3 class="panel-title">Bachelor of Technology in Mechanical Engineering (EVs)</h3>
+                            </div>
+                            <div class="panel-meta">
+                                <span class="meta-primary">2021 – 2025</span>
+                                <span class="meta-secondary">First Division: 83.8% &bull; GPA: 8.38/10</span>
+                            </div>
                         </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">Bachelor of Technology in Mechanical Engineering (EVs)</h3>
-                            <p class="entry-org">Netaji Subhas University of Technology (NSUT, New Delhi)</p>
-                            <p class="entry-coursework"><span class="coursework-key">Relevant Coursework —</span> Computer Programming, Data Structures and Algorithms, Calculus, Higher Order Differential Equations, Numerical Methods of Computation.</p>
-                        </div>
+                        <p class="panel-coursework"><span>Relevant Coursework —</span> Computer Programming, Data Structures and Algorithms, Calculus, Higher Order Differential Equations, Numerical Methods of Computation.</p>
                     </article>
 
-                    <div class="entry entry--certs fade-in">
-                        <div class="entry-meta">
-                            <span class="entry-date">Certifications</span>
-                            <span class="entry-note">Click to inspect</span>
+                    <div class="apple-panel apple-panel--certs" data-reveal data-scroll-scale>
+                        <div class="certs-header">
+                            <h3 class="panel-title">Certifications</h3>
+                            <span class="certs-hint">Select a credential to inspect</span>
                         </div>
-                        <div class="entry-main">
-                            <div class="cert-list">
-                                <div class="cert-row cert-clickable" data-cert="cka" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View Certified Kubernetes Administrator credential details">
-                                    <div class="cert-row-left">
-                                        <span class="cert-name">Certified Kubernetes Administrator (CKA)</span>
-                                        <span class="cert-issuer">Cloud Native Computing Foundation (CNCF)</span>
-                                    </div>
-                                    <div class="cert-row-right">
-                                        <span class="cert-dates">Aug 2025 – Aug 2027</span>
-                                        <span class="cert-arrow">↗</span>
-                                    </div>
+                        <div class="cert-grid">
+                            <div class="cert-tile cert-clickable" data-cert="cka" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View Certified Kubernetes Administrator credential details">
+                                <div class="cert-tile-top">
+                                    <span class="cert-issuer-tag">CNCF</span>
+                                    <span class="cert-arrow">↗</span>
                                 </div>
+                                <h4 class="cert-name">Certified Kubernetes Administrator (CKA)</h4>
+                                <p class="cert-dates">Aug 2025 – Aug 2027</p>
+                            </div>
 
-                                <div class="cert-row cert-clickable" data-cert="aws" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View AWS Certified Cloud Practitioner credential details">
-                                    <div class="cert-row-left">
-                                        <span class="cert-name">AWS Certified Cloud Practitioner (CLF-C02)</span>
-                                        <span class="cert-issuer">Amazon Web Services (AWS)</span>
-                                    </div>
-                                    <div class="cert-row-right">
-                                        <span class="cert-dates">May 2024 – May 2027</span>
-                                        <span class="cert-arrow">↗</span>
-                                    </div>
+                            <div class="cert-tile cert-clickable" data-cert="aws" tabindex="0" role="button" aria-haspopup="dialog" aria-label="View AWS Certified Cloud Practitioner credential details">
+                                <div class="cert-tile-top">
+                                    <span class="cert-issuer-tag">AWS</span>
+                                    <span class="cert-arrow">↗</span>
                                 </div>
+                                <h4 class="cert-name">AWS Certified Cloud Practitioner (CLF-C02)</h4>
+                                <p class="cert-dates">May 2024 – May 2027</p>
                             </div>
                         </div>
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="section" id="experience">
-                <header class="section-header">
-                    <span class="section-index">02</span>
-                    <h2 class="section-title">Experience</h2>
-                    <span class="section-rule"></span>
+        <section class="chapter" id="experience">
+            <div class="chapter-inner">
+                <header class="chapter-header" data-reveal>
+                    <h2 class="chapter-heading" aria-label="Experience">
+                        <svg class="chapter-script" viewBox="0 0 420 96" aria-hidden="true">
+                            <text class="script-stroke" x="0" y="72">Experience</text>
+                            <text class="script-fill" x="0" y="72">Experience</text>
+                        </svg>
+                    </h2>
+                    <div class="chapter-hairline"></div>
                 </header>
 
-                <div class="entry-list">
-                    <article class="entry fade-in">
-                        <div class="entry-meta">
-                            <span class="entry-date">Jun. – Sept. 2026</span>
+                <div class="apple-stack">
+                    <article class="apple-panel apple-panel--feature" data-reveal data-scroll-scale>
+                        <div class="panel-top">
+                            <div>
+                                <p class="panel-org">IBM (UCL IXN)</p>
+                                <h3 class="panel-title">Student Software Engineer</h3>
+                            </div>
+                            <div class="panel-meta">
+                                <span class="meta-primary">Jun. – Sept. 2026</span>
+                            </div>
                         </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">Student Software Engineer</h3>
-                            <p class="entry-org">IBM (UCL IXN)</p>
-                            <ul class="entry-bullets">
-                                <li>Built a macOS AI assistant using Tauri, React, Node.js and Python/MLX that can undertake 39 different tasks across email, calendars, system and files using 5 locally running LLMs.</li>
-                                <li>Engineered the assistant to self-improve by writing code to satisfy novel requests using on-device LLMs, achieving 80% task success on novel requests and leveraging semantic skill retrieval to handle 100% of rephrased requests without code regeneration.</li>
-                                <li>Developed Android (Kotlin, Jetpack Compose), iOS (Swift, SwiftUI) companion apps enabling encrypted remote access.</li>
-                            </ul>
+
+                        <div class="metric-strip">
+                            <div class="metric">
+                                <span class="metric-val" data-count="39">39</span>
+                                <span class="metric-label">Automated Tasks</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-val" data-count="5">5</span>
+                                <span class="metric-label">On-Device LLMs</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-val" data-count="80" data-suffix="%">80%</span>
+                                <span class="metric-label">Novel Task Success</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-val" data-count="100" data-suffix="%">100%</span>
+                                <span class="metric-label">Rephrased Reuse</span>
+                            </div>
                         </div>
+
+                        <ul class="apple-bullets">
+                            <li>Built a macOS AI assistant using Tauri, React, Node.js and Python/MLX that can undertake 39 different tasks across email, calendars, system and files using 5 locally running LLMs.</li>
+                            <li>Engineered the assistant to self-improve by writing code to satisfy novel requests using on-device LLMs, achieving 80% task success on novel requests and leveraging semantic skill retrieval to handle 100% of rephrased requests without code regeneration.</li>
+                            <li>Developed Android (Kotlin, Jetpack Compose), iOS (Swift, SwiftUI) companion apps enabling encrypted remote access.</li>
+                        </ul>
                     </article>
 
-                    <article class="entry fade-in">
-                        <div class="entry-meta">
-                            <span class="entry-date">Jan. – Apr. 2026</span>
+                    <article class="apple-panel apple-panel--feature" data-reveal data-scroll-scale>
+                        <div class="panel-top">
+                            <div>
+                                <p class="panel-org">DMAFB - Mental Health App</p>
+                                <h3 class="panel-title">Student Software Engineer (Coursework)</h3>
+                            </div>
+                            <div class="panel-meta">
+                                <span class="meta-primary">Jan. – Apr. 2026</span>
+                            </div>
                         </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">Student Software Engineer (Coursework)</h3>
-                            <p class="entry-org">DMAFB - Mental Health App</p>
-                            <ul class="entry-bullets">
-                                <li>Automated Docker deployments to Azure VMs with GitHub Actions and Nginx, achieving 2,110 requests/s at 80 concurrent connections with 37.41 ms average latency and zero errors in direct-container, database-backed health-endpoint tests.</li>
-                                <li>Implemented JWT authentication, email verification and invitations with Node.js, Express, TypeScript and PostgreSQL, validated using Vitest/Supertest with 550 unit tests passing in less than 3s and 110 integration tests across 10 domains.</li>
-                                <li>Consolidated application services and PostgreSQL on a single Azure VM using Docker Compose, achieving a 34% infrastructure cost saving.</li>
-                            </ul>
+
+                        <div class="metric-strip">
+                            <div class="metric">
+                                <span class="metric-val" data-count="2110" data-comma="true">2,110</span>
+                                <span class="metric-label">Requests / sec</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-val" data-count="37.41" data-decimals="2" data-suffix="ms">37.41ms</span>
+                                <span class="metric-label">Avg Latency</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-val" data-count="660">660</span>
+                                <span class="metric-label">Automated Tests</span>
+                            </div>
+                            <div class="metric">
+                                <span class="metric-val" data-count="34" data-suffix="%">34%</span>
+                                <span class="metric-label">Infra Cost Saved</span>
+                            </div>
                         </div>
+
+                        <ul class="apple-bullets">
+                            <li>Automated Docker deployments to Azure VMs with GitHub Actions and Nginx, achieving 2,110 requests/s at 80 concurrent connections with 37.41 ms average latency and zero errors in direct-container, database-backed health-endpoint tests.</li>
+                            <li>Implemented JWT authentication, email verification and invitations with Node.js, Express, TypeScript and PostgreSQL, validated using Vitest/Supertest with 550 unit tests passing in less than 3s and 110 integration tests across 10 domains.</li>
+                            <li>Consolidated application services and PostgreSQL on a single Azure VM using Docker Compose, achieving a 34% infrastructure cost saving.</li>
+                        </ul>
                     </article>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="section" id="projects">
-                <header class="section-header">
-                    <span class="section-index">03</span>
-                    <h2 class="section-title">Projects</h2>
-                    <span class="section-rule"></span>
+        <section class="chapter" id="projects">
+            <div class="chapter-inner">
+                <header class="chapter-header" data-reveal>
+                    <h2 class="chapter-heading" aria-label="Projects">
+                        <svg class="chapter-script" viewBox="0 0 340 96" aria-hidden="true">
+                            <text class="script-stroke" x="0" y="72">Projects</text>
+                            <text class="script-fill" x="0" y="72">Projects</text>
+                        </svg>
+                    </h2>
+                    <div class="chapter-hairline"></div>
                 </header>
 
-                <div class="entry-list">
-                    <article class="entry fade-in" id="project-crc">
-                        <div class="entry-meta">
-                            <span class="entry-date">Oct. – Nov. 2025</span>
-                        </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">Cloud Resume Challenge</h3>
-                            <ul class="entry-bullets">
-                                <li>Developed a serverless portfolio on AWS, integrating an S3-hosted website and CloudFront distribution with a Python visitor-counter API using API Gateway, Lambda and DynamoDB.</li>
-                                <li>Provisioned backend infrastructure and access permissions through AWS SAM, enabling repeatable deployments from version-controlled configuration.</li>
-                                <li>Implemented CI/CD pipelines with GitHub Actions to automate backend builds and deployments, followed by integration tests verifying counter responses and persistent updates.</li>
-                            </ul>
-                            <div class="entry-links">
-                                <a href="#education" class="text-link" id="crc-website-link">Live Site <span>↗</span></a>
-                                <a href="https://github.com/AdityaPande128/Cloud_Resume_Challenge" target="_blank" rel="noopener" class="text-link" id="crc-github-link">Frontend <span>↗</span></a>
-                                <a href="https://github.com/AdityaPande128/backend-visitor-counter" target="_blank" rel="noopener" class="text-link" id="crc-backend-link">Backend <span>↗</span></a>
+                <div class="projects-showcase">
+                    <article class="apple-panel apple-panel--wide" id="project-crc" data-reveal data-scroll-scale>
+                        <div class="panel-top">
+                            <div>
+                                <p class="panel-org">AWS Serverless Architecture</p>
+                                <h3 class="panel-title">Cloud Resume Challenge</h3>
                             </div>
+                            <div class="panel-meta">
+                                <span class="meta-primary">Oct. – Nov. 2025</span>
+                            </div>
+                        </div>
+                        <ul class="apple-bullets">
+                            <li>Developed a serverless portfolio on AWS, integrating an S3-hosted website and CloudFront distribution with a Python visitor-counter API using API Gateway, Lambda and DynamoDB.</li>
+                            <li>Provisioned backend infrastructure and access permissions through AWS SAM, enabling repeatable deployments from version-controlled configuration.</li>
+                            <li>Implemented CI/CD pipelines with GitHub Actions to automate backend builds and deployments, followed by integration tests verifying counter responses and persistent updates.</li>
+                        </ul>
+                        <div class="panel-links">
+                            <a href="#hero" class="apple-link" id="crc-website-link">Live Site <span>↗</span></a>
+                            <a href="https://github.com/AdityaPande128/Cloud_Resume_Challenge" target="_blank" rel="noopener" class="apple-link" id="crc-github-link">Frontend <span>↗</span></a>
+                            <a href="https://github.com/AdityaPande128/backend-visitor-counter" target="_blank" rel="noopener" class="apple-link" id="crc-backend-link">Backend <span>↗</span></a>
                         </div>
                     </article>
 
-                    <article class="entry fade-in" id="project-clarity">
-                        <div class="entry-meta">
-                            <span class="entry-date">Nov. – Dec. 2025</span>
-                            <span class="entry-note entry-note--accent">1st Place · Hiya AI</span>
-                        </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">Clarity — Voice Accessibility Tool</h3>
-                            <p class="entry-org">Winner of 2025 Hiya AI Voice Challenge</p>
-                            <ul class="entry-bullets">
-                                <li>Built an AI-based voice accessibility tool which won the 2025 Hiya AI Voice Challenge.</li>
-                                <li>Combined JavaScript’s SpeechRecognition API with Google Gemini through a serverless Node.js backend on Vercel to flag pressure tactics, jargon and multi-part questions.</li>
-                            </ul>
-                            <div class="entry-links">
-                                <a href="https://clarity-ai-project.vercel.app/" target="_blank" rel="noopener" class="text-link" id="clarity-website-link">Live Site <span>↗</span></a>
-                                <a href="https://github.com/AdityaPande128/Clarity" target="_blank" rel="noopener" class="text-link" id="clarity-github-link">GitHub <span>↗</span></a>
+                    <article class="apple-panel apple-panel--wide" id="project-clarity" data-reveal data-scroll-scale>
+                        <div class="panel-top">
+                            <div>
+                                <p class="panel-org panel-org--accent">Winner of 2025 Hiya AI Voice Challenge</p>
+                                <h3 class="panel-title">Clarity — Voice Accessibility Tool</h3>
                             </div>
+                            <div class="panel-meta">
+                                <span class="meta-primary">Nov. – Dec. 2025</span>
+                            </div>
+                        </div>
+                        <ul class="apple-bullets">
+                            <li>Built an AI-based voice accessibility tool which won the 2025 Hiya AI Voice Challenge.</li>
+                            <li>Combined JavaScript’s SpeechRecognition API with Google Gemini through a serverless Node.js backend on Vercel to flag pressure tactics, jargon and multi-part questions.</li>
+                        </ul>
+                        <div class="panel-links">
+                            <a href="https://clarity-ai-project.vercel.app/" target="_blank" rel="noopener" class="apple-link" id="clarity-website-link">Live Site <span>↗</span></a>
+                            <a href="https://github.com/AdityaPande128/Clarity" target="_blank" rel="noopener" class="apple-link" id="clarity-github-link">GitHub <span>↗</span></a>
                         </div>
                     </article>
 
-                    <article class="entry fade-in" id="project-scoutcamp">
-                        <div class="entry-meta">
-                            <span class="entry-date">Sept. – Dec. 2025</span>
-                        </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">ScoutCamp — Camp Management App</h3>
-                            <ul class="entry-bullets">
+                    <div class="projects-bento">
+                        <article class="apple-panel" id="project-scoutcamp" data-reveal data-scroll-scale>
+                            <div class="panel-top panel-top--compact">
+                                <h3 class="panel-title">ScoutCamp — Camp Management App</h3>
+                                <span class="meta-primary">Sept. – Dec. 2025</span>
+                            </div>
+                            <ul class="apple-bullets">
                                 <li>Led a 7-person engineering team to deliver a Python camp management application. Accelerated sprint velocity from 3 to 8 story points per week by restructuring the group into 3 specialized sub-teams aligned with core product domains.</li>
                             </ul>
-                        </div>
-                    </article>
+                            <div class="panel-links">
+                                <a href="https://github.com/maayancarno/scoutCamp" target="_blank" rel="noopener" class="apple-link" id="scoutcamp-github-link">GitHub <span>↗</span></a>
+                            </div>
+                        </article>
 
-                    <article class="entry fade-in" id="project-econ-viz">
-                        <div class="entry-meta">
-                            <span class="entry-date">Data &amp; Viz</span>
-                        </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">U.S. State-Level Economic Data Visualization</h3>
-                            <ul class="entry-bullets">
+                        <article class="apple-panel" id="project-mips32" data-reveal data-scroll-scale>
+                            <div class="panel-top panel-top--compact">
+                                <h3 class="panel-title">MIPS32 Digital Pet Simulator</h3>
+                                <span class="meta-primary">Sept. – Dec. 2025</span>
+                            </div>
+                            <ul class="apple-bullets">
+                                <li>Led a team of 4 to develop an interactive virtual pet simulator in MIPS32 Assembly with real-time energy tracking.</li>
+                                <li>Implemented pet levelling, sleep, sickness/cure mechanics and a 3-part obfuscated integer save/restore system.</li>
+                                <li>Engineered hardware timer interrupts for natural energy depletion and an end-of-game performance report.</li>
+                            </ul>
+                            <div class="panel-links">
+                                <a href="https://github.com/HuangxinDong/mips32-digital-pet" target="_blank" rel="noopener" class="apple-link" id="mips32-github-link">GitHub <span>↗</span></a>
+                            </div>
+                        </article>
+
+                        <article class="apple-panel" id="project-econ-viz" data-reveal data-scroll-scale>
+                            <div class="panel-top panel-top--compact">
+                                <h3 class="panel-title">U.S. State-Level Economic Data Visualization</h3>
+                            </div>
+                            <ul class="apple-bullets">
                                 <li>Leveraged the FRED API to collect and consolidate U.S. state unemployment and participation data into Pandas DataFrames.</li>
                                 <li>Developed interactive Plotly visualizations for exploring multi-dimensional economic trends.</li>
                             </ul>
-                        </div>
-                    </article>
+                        </article>
 
-                    <article class="entry fade-in" id="project-housing">
-                        <div class="entry-meta">
-                            <span class="entry-date">ML &amp; Analysis</span>
-                        </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">U.S. Housing Price Analysis</h3>
-                            <ul class="entry-bullets">
+                        <article class="apple-panel" id="project-housing" data-reveal data-scroll-scale>
+                            <div class="panel-top panel-top--compact">
+                                <h3 class="panel-title">U.S. Housing Price Analysis</h3>
+                            </div>
+                            <ul class="apple-bullets">
                                 <li>Engineered Scikit-learn predictive models to analyze the impact of national income and interest rates on median house prices.</li>
                                 <li>Built and evaluated regression models using FRED database economic data.</li>
                             </ul>
-                        </div>
-                    </article>
+                        </article>
 
-                    <article class="entry fade-in" id="project-saw">
-                        <div class="entry-meta">
-                            <span class="entry-date">Research</span>
-                        </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">Research: Submerged Arc Welding Parameters</h3>
-                            <ul class="entry-bullets">
+                        <article class="apple-panel apple-panel--span" id="project-saw" data-reveal data-scroll-scale>
+                            <div class="panel-top panel-top--compact">
+                                <h3 class="panel-title">Research: Submerged Arc Welding Parameters</h3>
+                            </div>
+                            <ul class="apple-bullets">
                                 <li>Utilized ANOVA to evaluate effects of SAW parameters on weld bead geometry.</li>
                                 <li>Developed predictive models and presented findings at a SCOPUS-indexed conference.</li>
                             </ul>
-                        </div>
-                    </article>
+                        </article>
+                    </div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="section" id="extracurricular">
-                <header class="section-header">
-                    <span class="section-index">04</span>
-                    <h2 class="section-title">Extracurricular</h2>
-                    <span class="section-rule"></span>
+        <section class="chapter" id="extracurricular">
+            <div class="chapter-inner">
+                <header class="chapter-header" data-reveal>
+                    <h2 class="chapter-heading" aria-label="Extracurricular">
+                        <svg class="chapter-script" viewBox="0 0 540 96" aria-hidden="true">
+                            <text class="script-stroke" x="0" y="72">Extracurricular</text>
+                            <text class="script-fill" x="0" y="72">Extracurricular</text>
+                        </svg>
+                    </h2>
+                    <div class="chapter-hairline"></div>
                 </header>
 
-                <div class="entry-list">
-                    <article class="entry fade-in">
-                        <div class="entry-meta">
-                            <span class="entry-date">Sept. 2023 – Sept. 2024</span>
+                <div class="apple-stack">
+                    <article class="apple-panel" data-reveal data-scroll-scale>
+                        <div class="panel-top">
+                            <div>
+                                <p class="panel-org">The Debating Society of NSUT</p>
+                                <h3 class="panel-title">Director, Parliamentary Debating</h3>
+                            </div>
+                            <div class="panel-meta">
+                                <span class="meta-primary">Sept. 2023 – Sept. 2024</span>
+                            </div>
                         </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">Director, Parliamentary Debating</h3>
-                            <p class="entry-org">The Debating Society of NSUT</p>
-                            <ul class="entry-bullets">
-                                <li>Led an 80+ member department, driving 30+ core initiatives, including the launch of the society’s first internal tournament and global training programs featuring debaters from 10+ countries.</li>
-                                <li>Led end-to-end execution of North India’s largest debate tournament, coordinating cross-functional logistics to host 200+ participants from 27 institutions nationwide.</li>
-                            </ul>
-                        </div>
+                        <ul class="apple-bullets">
+                            <li>Led an 80+ member department, driving 30+ core initiatives, including the launch of the society’s first internal tournament and global training programs featuring debaters from 10+ countries.</li>
+                            <li>Led end-to-end execution of North India’s largest debate tournament, coordinating cross-functional logistics to host 200+ participants from 27 institutions nationwide.</li>
+                        </ul>
                     </article>
 
-                    <article class="entry fade-in">
-                        <div class="entry-meta">
-                            <span class="entry-date">2022 – 2023</span>
+                    <article class="apple-panel" data-reveal data-scroll-scale>
+                        <div class="panel-top">
+                            <div>
+                                <p class="panel-org">The Debating Society of NSUT</p>
+                                <h3 class="panel-title">Member, Executive Committee</h3>
+                            </div>
+                            <div class="panel-meta">
+                                <span class="meta-primary">2022 – 2023</span>
+                            </div>
                         </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">Member, Executive Committee</h3>
-                            <p class="entry-org">The Debating Society of NSUT</p>
-                            <ul class="entry-bullets">
-                                <li>Helped organize and manage multiple competitions, each attracting hundreds of competitors.</li>
-                                <li>Worked with fellow ExeComm members to ideate and advertise events while handling logistics.</li>
-                            </ul>
-                        </div>
+                        <ul class="apple-bullets">
+                            <li>Helped organize and manage multiple competitions, each attracting hundreds of competitors.</li>
+                            <li>Worked with fellow ExeComm members to ideate and advertise events while handling logistics.</li>
+                        </ul>
                     </article>
 
-                    <article class="entry fade-in">
-                        <div class="entry-meta">
-                            <span class="entry-date">2023</span>
+                    <article class="apple-panel" data-reveal data-scroll-scale>
+                        <div class="panel-top">
+                            <div>
+                                <p class="panel-org">NSMPD</p>
+                                <h3 class="panel-title">Tab Director</h3>
+                            </div>
+                            <div class="panel-meta">
+                                <span class="meta-primary">2023</span>
+                            </div>
                         </div>
-                        <div class="entry-main">
-                            <h3 class="entry-title">Tab Director</h3>
-                            <p class="entry-org">NSMPD</p>
-                            <p class="entry-paragraph">Managed the TabbyCat software for a Parliamentary Debating tournament, handling allocations, scoring, and logistics.</p>
-                        </div>
+                        <p class="panel-body-text">Managed the TabbyCat software for a Parliamentary Debating tournament, handling allocations, scoring, and logistics.</p>
                     </article>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="section" id="skills">
-                <header class="section-header">
-                    <span class="section-index">05</span>
-                    <h2 class="section-title">Technical Skills</h2>
-                    <span class="section-rule"></span>
+        <section class="chapter" id="skills">
+            <div class="chapter-inner">
+                <header class="chapter-header" data-reveal>
+                    <h2 class="chapter-heading" aria-label="Technical Skills">
+                        <svg class="chapter-script" viewBox="0 0 540 96" aria-hidden="true">
+                            <text class="script-stroke" x="0" y="72">Technical Skills</text>
+                            <text class="script-fill" x="0" y="72">Technical Skills</text>
+                        </svg>
+                    </h2>
+                    <div class="chapter-hairline"></div>
                 </header>
 
-                <div class="entry-list">
-                    <div class="entry entry--compact fade-in" id="skill-languages">
-                        <div class="entry-meta">
-                            <span class="entry-date">Languages</span>
-                        </div>
-                        <div class="entry-main">
-                            <p class="skill-line">Python, JavaScript, TypeScript, C/C++, SQL, HTML/CSS, Bash</p>
-                        </div>
+                <div class="skills-statement">
+                    <div class="skill-block" id="skill-languages" data-reveal>
+                        <span class="skill-kicker">Languages</span>
+                        <p class="skill-display">Python, JavaScript, TypeScript, C/C++, SQL, HTML/CSS, Bash</p>
                     </div>
 
-                    <div class="entry entry--compact fade-in" id="skill-tools">
-                        <div class="entry-meta">
-                            <span class="entry-date">Frameworks &amp; Tools</span>
-                        </div>
-                        <div class="entry-main">
-                            <p class="skill-line">AWS, Azure, Docker, Kubernetes, Terraform, Jenkins, Git, React, Node.js, Next.js, AWS SAM, Pandas, NumPy, Scikit-learn, Seaborn</p>
-                        </div>
+                    <div class="skill-block" id="skill-tools" data-reveal>
+                        <span class="skill-kicker">Frameworks &amp; Tools</span>
+                        <p class="skill-display">AWS, Azure, Docker, Kubernetes, Terraform, Jenkins, Git, React, Node.js, Next.js, AWS SAM, Pandas, NumPy, Scikit-learn, Seaborn</p>
                     </div>
                 </div>
-            </section>
+            </div>
+        </section>
 
-            <section class="section section--contact" id="contact">
-                <header class="section-header">
-                    <span class="section-index">06</span>
-                    <h2 class="section-title">Contact</h2>
-                    <span class="section-rule"></span>
-                </header>
-
-                <div class="entry entry--compact fade-in">
-                    <div class="entry-meta">
-                        <span class="entry-date">Status</span>
-                        <span class="entry-note entry-note--accent">Open to roles</span>
-                    </div>
-                    <div class="entry-main">
-                        <p class="contact-lead">I'm actively looking for roles in software engineering. If you're hiring, I'd love to hear from you.</p>
-                        <div class="contact-list">
-                            <a href="mailto:aditya.pande.128@gmail.com" class="contact-row" id="footer-email-btn">
-                                <span class="contact-key">Email</span>
-                                <span class="contact-val">aditya.pande.128@gmail.com <span>↗</span></span>
-                            </a>
-                            <a href="https://www.linkedin.com/in/the-aditya-pande/" target="_blank" rel="noopener" class="contact-row" id="footer-linkedin">
-                                <span class="contact-key">LinkedIn</span>
-                                <span class="contact-val">linkedin.com/in/the-aditya-pande <span>↗</span></span>
-                            </a>
-                            <a href="https://github.com/AdityaPande128" target="_blank" rel="noopener" class="contact-row" id="footer-github">
-                                <span class="contact-key">GitHub</span>
-                                <span class="contact-val">github.com/AdityaPande128 <span>↗</span></span>
-                            </a>
-                            <a href="tel:+447774922201" class="contact-row" id="footer-email">
-                                <span class="contact-key">Phone</span>
-                                <span class="contact-val">+44 7774 922201 <span>↗</span></span>
-                            </a>
-                        </div>
+        <section class="chapter chapter--contact" id="contact">
+            <div class="chapter-inner contact-stage" data-reveal>
+                <svg class="outro-svg" viewBox="0 0 600 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                    <text class="outro-stroke" x="300" y="104" text-anchor="middle">Let's talk!</text>
+                    <text class="outro-fill" x="300" y="104" text-anchor="middle">Let's talk!</text>
+                </svg>
+                <p class="contact-lead">I'm actively looking for roles in software engineering. If you're hiring, I'd love to hear from you.</p>
+                <div class="contact-links">
+                    <a href="mailto:aditya.pande.128@gmail.com" class="contact-primary" id="footer-email-btn">aditya.pande.128@gmail.com <span>↗</span></a>
+                    <div class="contact-secondary">
+                        <a href="https://www.linkedin.com/in/the-aditya-pande/" target="_blank" rel="noopener" id="footer-linkedin">LinkedIn <span>↗</span></a>
+                        <a href="https://github.com/AdityaPande128" target="_blank" rel="noopener" id="footer-github">GitHub <span>↗</span></a>
+                        <a href="tel:+447774922201" id="footer-email">Phone <span>↗</span></a>
+                        <a href="game.html">View Game Version <span>↗</span></a>
                     </div>
                 </div>
-            </section>
-        </main>
-    </div>
+                <div class="visitor-footer">
+                    <span class="visitor-dot"></span>
+                    <span class="visitor-label"><strong id="visitor-count">...</strong> visitors</span>
+                </div>
+            </div>
+        </section>
+    </main>
 
     <div class="cert-modal-backdrop" id="cert-modal-backdrop" aria-hidden="true">
         <div class="cert-modal-card" id="cert-modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-cert-title">
@@ -453,6 +519,6 @@
         </div>
     </div>
 
-    <script src="script.js?v=3"></script>
+    <script src="script.js?v=20261210-winter"></script>
 </body>
 </html>

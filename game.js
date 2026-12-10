@@ -15,7 +15,7 @@ const PLANET_DATA = [
             <p><a href="mailto:aditya.pande.128@gmail.com">aditya.pande.128@gmail.com</a><br>
             <a href="https://www.linkedin.com/in/the-aditya-pande/" target="_blank">LinkedIn</a><br>
             <a href="https://github.com/AdityaPande128" target="_blank">GitHub</a><br>
-            <a href="tel:+447774922201">+44 7774 922201</a></p>`
+            <a href="tel:+447774922201">Phone</a></p>`
     },
     {
         id: 'education', label: 'Education', x: 75, y: 6, z: 30,
@@ -98,6 +98,17 @@ const PLANET_DATA = [
                 <ul>
                     <li>Led a 7-person engineering team to deliver a Python camp management application. Accelerated sprint velocity from 3 to 8 story points per week by restructuring the group into 3 specialized sub-teams aligned with core product domains.</li>
                 </ul>
+                <div style="margin-top:0.5rem"><a href="https://github.com/maayancarno/scoutCamp" target="_blank" style="font-size:0.75rem;">GitHub</a></div>
+            </div>
+            <div class="content-card">
+                <h4>MIPS32 Digital Pet Simulator</h4>
+                <div class="card-date">Sept. – Dec. 2025</div>
+                <ul>
+                    <li>Led a team of 4 to develop an interactive virtual pet simulator in MIPS32 Assembly with real-time energy tracking.</li>
+                    <li>Implemented pet levelling, sleep, sickness/cure mechanics and a 3-part obfuscated integer save/restore system.</li>
+                    <li>Engineered hardware timer interrupts for natural energy depletion and an end-of-game performance report.</li>
+                </ul>
+                <div style="margin-top:0.5rem"><a href="https://github.com/HuangxinDong/mips32-digital-pet" target="_blank" style="font-size:0.75rem;">GitHub</a></div>
             </div>
             <div class="content-card">
                 <h4>U.S. State-Level Economic Data Visualization</h4>
@@ -175,7 +186,7 @@ const PLANET_DATA = [
             <p><a href="mailto:aditya.pande.128@gmail.com">aditya.pande.128@gmail.com</a><br><br>
             <a href="https://www.linkedin.com/in/the-aditya-pande/" target="_blank">LinkedIn</a><br><br>
             <a href="https://github.com/AdityaPande128" target="_blank">GitHub</a><br><br>
-            <a href="tel:+447774922201">+44 7774 922201</a></p>`
+            <a href="tel:+447774922201">Phone</a></p>`
     }
 ];
 
