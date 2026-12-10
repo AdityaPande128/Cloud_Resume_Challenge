@@ -26,7 +26,7 @@ const PLANET_DATA = [
             <div class="content-card">
                 <h4>Master of Science in Computer Science</h4>
                 <div class="card-sub">University College London (UCL)</div>
-                <div class="card-date">Sep 2025 – Sep 2026 &bull; Predicted: Distinction</div>
+                <div class="card-date">Sep 2025 – Sep 2026 &bull; Grade: Distinction</div>
                 <p><strong>Relevant Coursework:</strong> Programming, Computer Architecture and Operating Systems, Algorithmics, Databases, Machine Learning with Big Data, and Software Engineering.</p>
             </div>
             <div class="content-card">

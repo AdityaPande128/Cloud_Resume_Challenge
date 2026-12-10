@@ -1,4 +1,4 @@
-(function initParticles() {
+(function initSnow() {
     const canvas = document.getElementById('particle-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -10,19 +10,21 @@
         height = canvas.height = window.innerHeight;
     });
 
-    const colors = ['#3b82f6', '#8b5cf6', '#06b6d4', '#ec4899', '#10b981'];
-    const particleCount = Math.min(Math.floor(window.innerWidth / 22), 40);
-    const particles = [];
+    const flakeCount = Math.min(Math.floor(window.innerWidth / 14), 95);
+    const flakes = [];
 
-    for (let i = 0; i < particleCount; i++) {
-        particles.push({
+    for (let i = 0; i < flakeCount; i++) {
+        const depth = Math.random();
+        flakes.push({
             x: Math.random() * width,
             y: Math.random() * height,
-            radius: Math.random() * 2.2 + 1.2,
-            color: colors[Math.floor(Math.random() * colors.length)],
-            vx: (Math.random() - 0.5) * 0.35,
-            vy: (Math.random() - 0.5) * 0.35,
-            alpha: Math.random() * 0.3 + 0.15
+            radius: depth * 1.8 + 0.6,
+            speedY: depth * 0.65 + 0.25,
+            driftAmp: Math.random() * 0.4 + 0.15,
+            driftPhase: Math.random() * Math.PI * 2,
+            driftSpeed: Math.random() * 0.012 + 0.004,
+            alpha: depth * 0.45 + 0.15,
+            tint: Math.random() > 0.78 ? '#bae6fd' : '#f8fafc'
         });
     }
 
@@ -30,47 +32,43 @@
     window.addEventListener('mousemove', (e) => {
         mouse.x = e.clientX;
         mouse.y = e.clientY;
+    }, { passive: true });
+
+    window.addEventListener('mouseleave', () => {
+        mouse.x = -1000;
+        mouse.y = -1000;
     });
 
     function animate() {
         ctx.clearRect(0, 0, width, height);
 
-        for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            p.x += p.vx;
-            p.y += p.vy;
+        for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
+            f.driftPhase += f.driftSpeed;
+            f.y += f.speedY;
+            f.x += Math.sin(f.driftPhase) * f.driftAmp;
 
-            if (p.x < 0) p.x = width;
-            if (p.x > width) p.x = 0;
-            if (p.y < 0) p.y = height;
-            if (p.y > height) p.y = 0;
-
-            const dx = mouse.x - p.x;
-            const dy = mouse.y - p.y;
+            const dx = f.x - mouse.x;
+            const dy = f.y - mouse.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist < 110) {
-                p.x -= (dx / dist) * 1.2;
-                p.y -= (dy / dist) * 1.2;
+            if (dist > 0 && dist < 100) {
+                const force = (1 - dist / 100) * 0.9;
+                f.x += (dx / dist) * force;
+                f.y += (dy / dist) * force * 0.5;
             }
+
+            if (f.y > height + 5) {
+                f.y = -5;
+                f.x = Math.random() * width;
+            }
+            if (f.x > width + 5) f.x = -5;
+            if (f.x < -5) f.x = width + 5;
 
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-            ctx.fillStyle = p.color;
-            ctx.globalAlpha = p.alpha;
+            ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
+            ctx.fillStyle = f.tint;
+            ctx.globalAlpha = f.alpha;
             ctx.fill();
-
-            for (let j = i + 1; j < particles.length; j++) {
-                const p2 = particles[j];
-                const lineDist = Math.hypot(p.x - p2.x, p.y - p2.y);
-                if (lineDist < 100) {
-                    ctx.beginPath();
-                    ctx.moveTo(p.x, p.y);
-                    ctx.lineTo(p2.x, p2.y);
-                    ctx.strokeStyle = p.color;
-                    ctx.globalAlpha = (1 - lineDist / 100) * 0.1;
-                    ctx.stroke();
-                }
-            }
         }
 
         ctx.globalAlpha = 1;
