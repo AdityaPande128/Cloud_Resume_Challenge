@@ -2,34 +2,69 @@
     const canvas = document.getElementById('particle-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    let width = canvas.width = window.innerWidth;
-    let height = canvas.height = window.innerHeight;
+    const toggleBtn = document.getElementById('snow-toggle');
+    const toggleLabel = document.getElementById('snow-toggle-label');
 
-    window.addEventListener('resize', () => {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-    });
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let snowEnabled = true;
 
-    const flakeCount = Math.min(Math.floor(window.innerWidth / 14), 95);
-    const flakes = [];
-
-    for (let i = 0; i < flakeCount; i++) {
-        const depth = Math.random();
-        flakes.push({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            radius: depth * 1.8 + 0.6,
-            speedY: depth * 0.65 + 0.25,
-            driftAmp: Math.random() * 0.4 + 0.15,
-            driftPhase: Math.random() * Math.PI * 2,
-            driftSpeed: Math.random() * 0.012 + 0.004,
-            alpha: depth * 0.45 + 0.15,
-            tint: Math.random() > 0.78 ? '#bae6fd' : '#f8fafc'
-        });
+    function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    let mouse = { x: -1000, y: -1000 };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const layerConfigs = [
+        { count: 55, rMin: 0.5, rMax: 1.0, vyMin: 0.16, vyMax: 0.34, alphaMin: 0.14, alphaMax: 0.3, parallax: 0.08, bokeh: false },
+        { count: 45, rMin: 1.1, rMax: 1.9, vyMin: 0.38, vyMax: 0.72, alphaMin: 0.32, alphaMax: 0.6, parallax: 0.2, bokeh: false },
+        { count: 16, rMin: 2.3, rMax: 3.8, vyMin: 0.65, vyMax: 1.15, alphaMin: 0.18, alphaMax: 0.36, parallax: 0.38, bokeh: true }
+    ];
+
+    const scaleFactor = Math.min(width / 1280, 1.15);
+    const flakes = [];
+
+    layerConfigs.forEach(cfg => {
+        const count = Math.max(8, Math.floor(cfg.count * scaleFactor));
+        for (let i = 0; i < count; i++) {
+            flakes.push({
+                x: Math.random() * width,
+                y: Math.random() * height,
+                r: cfg.rMin + Math.random() * (cfg.rMax - cfg.rMin),
+                vy: cfg.vyMin + Math.random() * (cfg.vyMax - cfg.vyMin),
+                vx: 0,
+                swayAmp: 0.15 + Math.random() * 0.45,
+                swayPhase: Math.random() * Math.PI * 2,
+                swaySpeed: 0.004 + Math.random() * 0.012,
+                baseAlpha: cfg.alphaMin + Math.random() * (cfg.alphaMax - cfg.alphaMin),
+                shimmerPhase: Math.random() * Math.PI * 2,
+                shimmerSpeed: 0.01 + Math.random() * 0.02,
+                parallax: cfg.parallax,
+                bokeh: cfg.bokeh,
+                tint: Math.random() > 0.72 ? '186, 230, 253' : '248, 250, 252'
+            });
+        }
+    });
+
+    let mouse = { x: -1000, y: -1000, vx: 0, vy: 0 };
+    let lastScrollY = window.scrollY;
+    let scrollDelta = 0;
+    let time = 0;
+
     window.addEventListener('mousemove', (e) => {
+        if (mouse.x > -500) {
+            mouse.vx = (e.clientX - mouse.x) * 0.12;
+            mouse.vy = (e.clientY - mouse.y) * 0.08;
+        }
         mouse.x = e.clientX;
         mouse.y = e.clientY;
     }, { passive: true });
@@ -37,48 +72,102 @@
     window.addEventListener('mouseleave', () => {
         mouse.x = -1000;
         mouse.y = -1000;
+        mouse.vx = 0;
+        mouse.vy = 0;
     });
 
+    window.addEventListener('scroll', () => {
+        const currentY = window.scrollY;
+        scrollDelta += (currentY - lastScrollY);
+        lastScrollY = currentY;
+    }, { passive: true });
+
+    if (toggleBtn && toggleLabel) {
+        toggleBtn.addEventListener('click', () => {
+            snowEnabled = !snowEnabled;
+            canvas.style.opacity = snowEnabled ? '1' : '0';
+            toggleLabel.textContent = snowEnabled ? 'Snow: On' : 'Snow: Off';
+            toggleBtn.classList.toggle('is-off', !snowEnabled);
+        });
+    }
+
     function animate() {
+        if (!snowEnabled) {
+            requestAnimationFrame(animate);
+            return;
+        }
+
+        time += 0.008;
+        const globalWind = Math.sin(time * 0.65) * 0.28 + Math.sin(time * 0.23) * 0.18;
+        const frameScroll = scrollDelta * 0.35;
+        scrollDelta *= 0.65;
+        mouse.vx *= 0.88;
+        mouse.vy *= 0.88;
+
         ctx.clearRect(0, 0, width, height);
 
         for (let i = 0; i < flakes.length; i++) {
             const f = flakes[i];
-            f.driftPhase += f.driftSpeed;
-            f.y += f.speedY;
-            f.x += Math.sin(f.driftPhase) * f.driftAmp;
+            f.swayPhase += f.swaySpeed;
+            f.shimmerPhase += f.shimmerSpeed;
 
             const dx = f.x - mouse.x;
             const dy = f.y - mouse.y;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            if (dist > 0 && dist < 100) {
-                const force = (1 - dist / 100) * 0.9;
-                f.x += (dx / dist) * force;
-                f.y += (dy / dist) * force * 0.5;
+            const distSq = dx * dx + dy * dy;
+            if (distSq < 19600 && distSq > 1) {
+                const dist = Math.sqrt(distSq);
+                const influence = (1 - dist / 140);
+                f.vx += ((dx / dist) * 0.14 + mouse.vx * 0.04) * influence;
             }
 
-            if (f.y > height + 5) {
-                f.y = -5;
+            f.vx *= 0.96;
+            f.x += Math.sin(f.swayPhase) * f.swayAmp + globalWind * (0.4 + f.parallax) + f.vx;
+            f.y += f.vy - frameScroll * f.parallax;
+
+            if (f.y > height + 10) {
+                f.y = -10;
+                f.x = Math.random() * width;
+            } else if (f.y < -12) {
+                f.y = height + 8;
                 f.x = Math.random() * width;
             }
-            if (f.x > width + 5) f.x = -5;
-            if (f.x < -5) f.x = width + 5;
+            if (f.x > width + 10) f.x = -10;
+            if (f.x < -10) f.x = width + 10;
 
-            ctx.beginPath();
-            ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-            ctx.fillStyle = f.tint;
-            ctx.globalAlpha = f.alpha;
-            ctx.fill();
+            const alpha = Math.max(0.05, f.baseAlpha + Math.sin(f.shimmerPhase) * 0.08);
+
+            if (f.bokeh) {
+                const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 2.2);
+                grad.addColorStop(0, `rgba(${f.tint}, ${alpha})`);
+                grad.addColorStop(0.5, `rgba(${f.tint}, ${alpha * 0.45})`);
+                grad.addColorStop(1, `rgba(${f.tint}, 0)`);
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r * 2.2, 0, Math.PI * 2);
+                ctx.fill();
+            } else {
+                ctx.fillStyle = `rgba(${f.tint}, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
         }
 
-        ctx.globalAlpha = 1;
         requestAnimationFrame(animate);
     }
 
     animate();
 })();
 
+(function initCursorFrost() {
+    const el = document.getElementById('cursor-frost');
+    if (!el) return;
 
+    window.addEventListener('mousemove', (e) => {
+        el.style.setProperty('--cx', e.clientX + 'px');
+        el.style.setProperty('--cy', e.clientY + 'px');
+    }, { passive: true });
+})();
 
 (function initScrollProgress() {
     const bar = document.getElementById('scroll-progress');
@@ -93,12 +182,17 @@
 
 (function initNav() {
     const links = document.querySelectorAll('.nav-link[href^="#"]');
-    const sections = [];
+    const sectionMap = new Map();
 
     links.forEach(link => {
-        const target = document.querySelector(link.getAttribute('href'));
-        if (target) sections.push(target);
+        const href = link.getAttribute('href');
+        if (!sectionMap.has(href)) {
+            const target = document.querySelector(href);
+            if (target) sectionMap.set(href, target);
+        }
     });
+
+    const sections = Array.from(sectionMap.values());
 
     function update() {
         let current = sections[0] ? sections[0].id : '';
@@ -118,8 +212,8 @@
             const isActive = href === '#' + current;
             const wasActive = link.classList.contains('active');
             link.classList.toggle('active', isActive);
-            if (isActive && !wasActive && window.innerWidth <= 960) {
-                const navInner = document.querySelector('.nav-inner');
+            if (isActive && !wasActive && window.innerWidth <= 960 && link.closest('.mobile-nav')) {
+                const navInner = document.querySelector('.mobile-nav-inner');
                 if (navInner) {
                     navInner.scrollTo({
                         left: link.offsetLeft - (navInner.offsetWidth / 2) + (link.offsetWidth / 2),
@@ -143,23 +237,9 @@
                 observer.unobserve(entry.target);
             }
         });
-    }, { threshold: 0.1 });
+    }, { threshold: 0.08 });
 
     items.forEach(el => observer.observe(el));
-})();
-
-(function initCardSpotlights() {
-    const cards = document.querySelectorAll('.project-card, .timeline-card');
-
-    cards.forEach(card => {
-        card.addEventListener('mousemove', (e) => {
-            const rect = card.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            card.style.setProperty('--mouse-x', x + 'px');
-            card.style.setProperty('--mouse-y', y + 'px');
-        });
-    });
 })();
 
 (function initCertModal() {
